@@ -82,10 +82,10 @@ function App() {
           <li key={post.id}>
             <strong>{post.title}</strong>
             <p>{post.body}</p>
-            <button onClick={(e) => handleUpdate(post.id, post.title)}>
+            <button onClick={() => handleUpdate(post.id, post.title)}>
               Edit Title
             </button>
-            <button onClick={(e) => handleDelete(post.id)}>Delete</button>
+            <button onClick={() => handleDelete(post.id)}>Delete</button>
           </li>
         ))}
       </ul>
