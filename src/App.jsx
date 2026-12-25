@@ -1,17 +1,37 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const API = "https://jsonplaceholder.typicode.com/posts";
+
+// JSONPlaceholder accepts writes but does not keep them, and answers every new post
+// with id 101. Posts made here get their own id and are then edited locally.
+let localCount = 0;
+const newLocalId = () => `local-${++localCount}`;
+const isLocal = (id) => String(id).startsWith("local-");
+
+const readJson = (response) => {
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return response.json();
+};
+
 function App() {
   const [posts, setPosts] = useState([]);
   const [newPosts, setNewPosts] = useState({ title: "", body: "" });
+  const [error, setError] = useState("");
+  const showError = (error) => setError(error.message);
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/posts")
-      .then((response) => response.json())
+    fetch(API)
+      .then(readJson)
       .then((data) => setPosts(data.slice(0, 5)))
-      .catch((error) => console.log("Error :", error));
+      .catch(showError);
   }, []);
   const handleCreate = () => {
-    fetch("https://jsonplaceholder.typicode.com/posts", {
+    if (!newPosts.title.trim() || !newPosts.body.trim()) {
+      setError("Enter a title and some text first.");
+      return;
+    }
+    setError("");
+    fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -20,18 +40,28 @@ function App() {
         userId: 1,
       }),
     })
-      .then((response) => response.json())
+      .then(readJson)
       .then((data) => {
-        setPosts([data, ...posts]);
+        setPosts((current) => [{ ...data, id: newLocalId() }, ...current]);
         setNewPosts({ title: "", body: "" });
       })
-      .catch((error) => console.log("Error : ", error));
+      .catch(showError);
   };
 
   const handleUpdate = (id, currTitle) => {
     const newTitle = prompt("Enter new Title", currTitle);
     if (newTitle) {
-      fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
+      const saveTitle = () =>
+        setPosts((current) =>
+          current.map((post) =>
+            post.id === id ? { ...post, title: newTitle } : post
+          )
+        );
+      if (isLocal(id)) {
+        saveTitle();
+        return;
+      }
+      fetch(`${API}/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -41,24 +71,23 @@ function App() {
           userId: 1,
         }),
       })
-        .then((response) => response.json())
-        .then((data) => {
-          setPosts(posts.map((post) => (post.id === id ? data : post)));
-        })
-        .catch((error) => console.log("Error : ", error));
+        .then(readJson)
+        .then(saveTitle)
+        .catch(showError);
     }
   };
 
   const handleDelete = (id) => {
-    fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-      method: "DELETE",
-    })
-      .then((response) => {
-        if (response.ok) {
-          setPosts(posts.filter((post) => post.id !== id));
-        }
-      })
-      .catch((error) => console.log("Error : ", error));
+    const remove = () =>
+      setPosts((current) => current.filter((post) => post.id !== id));
+    if (isLocal(id)) {
+      remove();
+      return;
+    }
+    fetch(`${API}/${id}`, { method: "DELETE" })
+      .then(readJson)
+      .then(remove)
+      .catch(showError);
   };
   return (
     <>
@@ -76,6 +105,7 @@ function App() {
         onChange={(e) => setNewPosts({ ...newPosts, body: e.target.value })}
       />
       <button onClick={handleCreate}>Add</button>
+      {error && <p role="alert">{error}</p>}
       <h1>Posts</h1>
       <ul>
         {posts.map((post) => (

@@ -1,12 +1,21 @@
-# React + Vite
+# Posts Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Create, edit and delete posts over a REST API, in a single React component.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+git clone https://github.com/hamzayar13/React-Posts-Manager.git
+cd React-Posts-Manager
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Vite prints the local address, usually http://localhost:5173. `npm run build` makes a production build and `npm run lint` checks the code.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## How it works
+
+- Posts come from [JSONPlaceholder](https://jsonplaceholder.typicode.com), a free test API.
+- JSONPlaceholder accepts new posts, edits and deletes but does not store them, so everything resets when you reload.
+- It also gives every new post the same id. The app assigns its own ids, so you can add several posts and edit each one.
+- Failed requests show a message on the page.
